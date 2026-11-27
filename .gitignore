@@ -1,0 +1,11 @@
+# Private project planning and design documents
+/Project Docs/
+
+# Supabase local state and generated secrets
+/supabase/.branches/
+/supabase/.temp/
+
+# Environment files
+.env
+.env.*
+!.env.example
