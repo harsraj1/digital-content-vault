@@ -17,7 +17,7 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- Books table
 CREATE TABLE books (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     publisher_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     author TEXT NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE books (
 
 -- Copies table (unique physical copies with QR codes)
 CREATE TABLE copies (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     book_id UUID NOT NULL REFERENCES books(id) ON DELETE CASCADE,
     copy_number INTEGER NOT NULL, -- Sequential per book (1, 2, 3...)
     qr_token VARCHAR(12) NOT NULL UNIQUE, -- 12-char base32, collision risk ~0 at 1B
@@ -50,7 +50,7 @@ CREATE TABLE copies (
 
 -- Transfers table (ownership change history)
 CREATE TABLE transfers (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     copy_id UUID NOT NULL REFERENCES copies(id) ON DELETE CASCADE,
     from_user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     to_user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -66,7 +66,7 @@ CREATE TABLE transfers (
 
 -- Assets table (digital content attached to books)
 CREATE TABLE assets (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     book_id UUID NOT NULL REFERENCES books(id) ON DELETE CASCADE,
     type VARCHAR(20) NOT NULL CHECK (type IN ('image', 'note', 'audio', 'document')),
     file_path TEXT NOT NULL, -- Supabase Storage path
@@ -83,7 +83,7 @@ CREATE TABLE assets (
 
 -- Audit logs table (immutable activity log)
 CREATE TABLE audit_logs (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     action VARCHAR(50) NOT NULL, -- e.g., 'book.created', 'transfer.completed', 'vault.accessed'
     resource_type VARCHAR(20) NOT NULL, -- 'book', 'copy', 'transfer', 'asset', 'user'
@@ -96,7 +96,7 @@ CREATE TABLE audit_logs (
 
 -- Admins table (auditable, revocable admin access)
 CREATE TABLE admins (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
     granted_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     role VARCHAR(20) NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'superadmin')),
